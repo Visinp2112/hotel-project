@@ -6,24 +6,6 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowLeft, Lock } from "lucide-react";
 
-const DEMO_ACCOUNTS = [
-  {
-    label: "Manager",
-    email: "manager@sorellhouse.com",
-    password: "Manager123!",
-  },
-  {
-    label: "Receptionist",
-    email: "reception@sorellhouse.com",
-    password: "Reception123!",
-  },
-  {
-    label: "Admin",
-    email: "admin@sorellhouse.com",
-    password: "Admin123!",
-  },
-];
-
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -129,29 +111,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="pt-5 border-t border-[#E5E2DA] space-y-3">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[#737D68]">
-            Staff Quick Fill
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.label}
-                type="button"
-                onClick={() => {
-                  setEmail(acc.email);
-                  setPassword(acc.password);
-                  setError(null);
-                }}
-                className="px-2.5 py-2 border border-[#E5E2DA] text-xs text-[#252724] hover:border-[#252724] hover:bg-[#F7F6F2] transition-colors cursor-pointer"
-              >
-                {acc.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <p className="text-xs text-[#252724]/65 text-center">
+        <p className="text-xs text-[#252724]/65 text-center pt-4 border-t border-[#E5E2DA]">
           Need a staff account?{" "}
           <Link href="/register" className="text-[#252724] underline">
             Register here
