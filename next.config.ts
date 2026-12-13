@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  serverExternalPackages: ["pg", "@prisma/adapter-pg"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

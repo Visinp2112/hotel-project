@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MANAGER
+  RECEPTIONIST
+  ADMIN
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  CLEANING
+  MAINTENANCE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(RECEPTIONIST)
+  isActive     Boolean       @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  activityLogs ActivityLog[]
+}
+
+model RoomType {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  name          String
+  subtitle      String
+  description   String
+  sizeSqm       Int
+  bedType       String
+  maxGuests     Int
+  pricePerNight Int
+  imageUrl      String
+  gallery       String[]
+  amenities     String[]
+  featured      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  rooms         Room[]
+  bookings      Booking[]
+}
+
+model Room {
+  id         String     @id @default(cuid())
+  roomNumber String     @unique
+  floor      Int
+  status     RoomStatus @default(AVAILABLE)
+  notes      String?
+  roomTypeId String
+  roomType   RoomType   @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  bookings   Booking[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  referenceCode   String        @unique
+  guestName       String
+  guestEmail      String
+  guestPhone      String
+  guestsCount     Int
+  checkInDate     DateTime
+  checkOutDate    DateTime
+  nights          Int
+  totalPrice      Int
+  status          BookingStatus @default(CONFIRMED)
+  specialRequests String?
+  roomTypeId      String
+  roomType        RoomType      @relation(fields: [roomTypeId], references: [id])
+  roomId          String?
+  room            Room?         @relation(fields: [roomId], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model HotelSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  action     String
+  details    String
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String?
+  createdAt  DateTime @default(now())
+}
