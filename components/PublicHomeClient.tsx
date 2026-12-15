@@ -211,6 +211,32 @@ export function PublicHomeClient({
                 joinery age gracefully with each season, keeping the pace deliberately
                 unhurried.
               </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-[#E5E2DA] pt-6">
+                <div className="space-y-1">
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-[#737D68]">
+                    01 — Atmosphere
+                  </p>
+                  <p className="font-serif text-lg text-[#252724]">
+                    Daylight &amp; calm
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-[#737D68]">
+                    02 — Materials
+                  </p>
+                  <p className="font-serif text-lg text-[#252724]">
+                    Travertine &amp; oak
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-[#737D68]">
+                    03 — Setting
+                  </p>
+                  <p className="font-serif text-lg text-[#252724]">
+                    Courtyard living
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -235,98 +261,163 @@ export function PublicHomeClient({
           </div>
 
           <div className="space-y-24">
-            {roomTypes.map((room, index) => {
-              const isReversed = index % 2 === 1;
-              const aspectClass =
-                index === 1 ? "aspect-[3/4] max-w-md" : "aspect-[4/3]";
+            {roomTypes.length === 0 ? (
+              <article className="reveal-section grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+                <div className="reveal-image relative lg:col-span-7 aspect-[4/3] overflow-hidden bg-[#E5E2DA]">
+                  <Image
+                    src="/images/room-garden-suite.jpg"
+                    alt="A calm, light-filled Sorell House suite"
+                    fill
+                    className="object-cover"
+                  />
+                  <p className="absolute bottom-5 left-5 bg-[#F7F6F2]/95 px-4 py-2 text-[10px] uppercase tracking-[0.18em] text-[#252724]">
+                    A quieter kind of stay
+                  </p>
+                </div>
 
-              return (
-                <article
-                  key={room.id}
-                  className="reveal-section grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
-                >
-                  <div
-                    className={`lg:col-span-7 ${
-                      isReversed ? "lg:order-2 flex lg:justify-end" : ""
-                    }`}
-                  >
-                    <Link
-                      href={`/rooms/${room.slug}`}
-                      className={`reveal-image block relative w-full overflow-hidden bg-[#E5E2DA] group ${aspectClass}`}
-                    >
-                      <Image
-                        src={room.imageUrl}
-                        alt={room.name}
-                        fill
-                        className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      />
-                    </Link>
-                  </div>
+                <div className="lg:col-span-5 space-y-6">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#737D68]">
+                    Thoughtfully considered
+                  </p>
+                  <h3 className="font-serif text-3xl sm:text-4xl text-[#252724] font-normal leading-snug">
+                    A little more room to breathe.
+                  </h3>
+                  <p className="text-sm text-[#252724]/75 leading-relaxed">
+                    Soft morning light, natural textures, and the stillness of a
+                    garden just beyond your window. Every detail is an invitation
+                    to settle in and let the day unfold slowly.
+                  </p>
 
-                  <div
-                    className={`lg:col-span-5 space-y-6 ${
-                      isReversed ? "lg:order-1" : ""
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em]">
-                      <span className="text-[#737D68]">
-                        {room.sizeSqm} m&sup2; · {room.bedType}
-                      </span>
-                      <span
-                        className={
-                          room.availableCount > 0
-                            ? "text-[#737D68]"
-                            : "text-[#B6A58A]"
-                        }
-                      >
-                        {room.availableCount > 0
-                          ? `${room.availableCount} available`
-                          : "Limited availability"}
-                      </span>
-                    </div>
-
+                  <div className="grid grid-cols-3 gap-4 border-y border-[#E5E2DA] py-5">
                     <div>
-                      <h3 className="font-serif text-3xl sm:text-4xl text-[#252724] font-normal">
-                        {room.name}
-                      </h3>
-                      <p className="text-sm text-[#737D68] mt-1">
-                        {room.subtitle}
+                      <p className="text-[10px] uppercase tracking-[0.16em] text-[#737D68]">
+                        The light
+                      </p>
+                      <p className="font-serif text-lg text-[#252724] mt-1">
+                        Natural
                       </p>
                     </div>
-
-                    <p className="text-sm text-[#252724]/75 leading-relaxed">
-                      {room.description}
-                    </p>
-
-                    <div className="pt-4 border-t border-[#E5E2DA] flex items-center justify-between">
-                      <div>
-                        <span className="font-serif text-2xl text-[#252724]">
-                          ${room.pricePerNight}
-                        </span>
-                        <span className="text-xs text-[#252724]/60 ml-1.5">
-                          / night
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-5 text-xs uppercase tracking-[0.16em]">
-                        <Link
-                          href={`/rooms/${room.slug}`}
-                          className="text-[#252724]/75 hover:text-[#252724] transition-colors"
-                        >
-                          Details
-                        </Link>
-                        <Link
-                          href={`/booking?room=${room.slug}`}
-                          className="px-4 py-2.5 bg-[#252724] text-[#F7F6F2] hover:bg-[#3a3d38] transition-colors"
-                        >
-                          Reserve
-                        </Link>
-                      </div>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.16em] text-[#737D68]">
+                        The feel
+                      </p>
+                      <p className="font-serif text-lg text-[#252724] mt-1">
+                        Unhurried
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.16em] text-[#737D68]">
+                        The details
+                      </p>
+                      <p className="font-serif text-lg text-[#252724] mt-1">
+                        Considered
+                      </p>
                     </div>
                   </div>
-                </article>
-              );
-            })}
+
+                  <Link
+                    href="#facilities"
+                    className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#252724] border-b border-[#252724] pb-1 hover:text-[#737D68] hover:border-[#737D68] transition-colors"
+                  >
+                    Explore the house
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </article>
+            ) : (
+              roomTypes.map((room, index) => {
+                const isReversed = index % 2 === 1;
+                const aspectClass =
+                  index === 1 ? "aspect-[3/4] max-w-md" : "aspect-[4/3]";
+
+                return (
+                  <article
+                    key={room.id}
+                    className="reveal-section grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
+                  >
+                    <div
+                      className={`lg:col-span-7 ${
+                        isReversed ? "lg:order-2 flex lg:justify-end" : ""
+                      }`}
+                    >
+                      <Link
+                        href={`/rooms/${room.slug}`}
+                        className={`reveal-image block relative w-full overflow-hidden bg-[#E5E2DA] group ${aspectClass}`}
+                      >
+                        <Image
+                          src={room.imageUrl}
+                          alt={room.name}
+                          fill
+                          className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                      </Link>
+                    </div>
+
+                    <div
+                      className={`lg:col-span-5 space-y-6 ${
+                        isReversed ? "lg:order-1" : ""
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em]">
+                        <span className="text-[#737D68]">
+                          {room.sizeSqm} m&sup2; · {room.bedType}
+                        </span>
+                        <span
+                          className={
+                            room.availableCount > 0
+                              ? "text-[#737D68]"
+                              : "text-[#B6A58A]"
+                          }
+                        >
+                          {room.availableCount > 0
+                            ? `${room.availableCount} available`
+                            : "Limited availability"}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="font-serif text-3xl sm:text-4xl text-[#252724] font-normal">
+                          {room.name}
+                        </h3>
+                        <p className="text-sm text-[#737D68] mt-1">
+                          {room.subtitle}
+                        </p>
+                      </div>
+
+                      <p className="text-sm text-[#252724]/75 leading-relaxed">
+                        {room.description}
+                      </p>
+
+                      <div className="pt-4 border-t border-[#E5E2DA] flex items-center justify-between">
+                        <div>
+                          <span className="font-serif text-2xl text-[#252724]">
+                            ${room.pricePerNight}
+                          </span>
+                          <span className="text-xs text-[#252724]/60 ml-1.5">
+                            / night
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-5 text-xs uppercase tracking-[0.16em]">
+                          <Link
+                            href={`/rooms/${room.slug}`}
+                            className="text-[#252724]/75 hover:text-[#252724] transition-colors"
+                          >
+                            Details
+                          </Link>
+                          <Link
+                            href={`/booking?room=${room.slug}`}
+                            className="px-4 py-2.5 bg-[#252724] text-[#F7F6F2] hover:bg-[#3a3d38] transition-colors"
+                          >
+                            Reserve
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })
+            )}
           </div>
         </section>
 
