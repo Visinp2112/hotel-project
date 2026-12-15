@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { prisma } from "@/lib/prisma";
+import { fetchBackendApi, type ApiRoomType } from "@/lib/backend-api";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { BookingFormClient } from "@/components/BookingFormClient";
@@ -15,12 +15,9 @@ async function BookingContent({
   }>;
 }) {
   const params = await searchParams;
-  const roomTypes = await prisma.roomType.findMany({
-    include: {
-      rooms: { select: { status: true } },
-    },
-    orderBy: { pricePerNight: "asc" },
-  });
+  const { roomTypes } = await fetchBackendApi<{ roomTypes: ApiRoomType[] }>(
+    "/api/rooms"
+  );
 
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -38,7 +35,8 @@ async function BookingContent({
     subtitle: rt.subtitle,
     maxGuests: rt.maxGuests,
     pricePerNight: rt.pricePerNight,
-    availableCount: rt.rooms.filter((r) => r.status === "AVAILABLE").length,
+    availableCount: rt.rooms.filter((room) => room.status === "AVAILABLE")
+      .length,
   }));
 
   return (

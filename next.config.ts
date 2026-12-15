@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
   },
@@ -15,6 +14,25 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    const backendApiUrl = process.env.BACKEND_API_URL?.replace(/\/+$/, "");
+
+    if (!backendApiUrl) {
+      if (process.env.VERCEL) {
+        throw new Error("BACKEND_API_URL must be configured on Vercel.");
+      }
+      return [];
+    }
+
+    return {
+      beforeFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${backendApiUrl}/api/:path*`,
+        },
+      ],
+    };
   },
 };
 

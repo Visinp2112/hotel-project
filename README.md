@@ -46,6 +46,28 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Split Deployment (Vercel + Railway)
+
+The Next.js app provides both the website and its `/api` endpoints. Deploy this
+repository to Railway as the API/backend service, and deploy the same repository
+to Vercel for the website. Vercel proxies `/api/*` requests to Railway.
+
+1. Create a Railway PostgreSQL service and deploy this repository as a separate
+   Railway service from the repository root.
+2. Set `DATABASE_URL` on the Railway app service to the Railway PostgreSQL
+   connection string. Set `AUTH_SECRET` to a random value of at least 32
+   characters.
+3. Generate a public domain for the Railway app service. Its health check is
+   available at `/api/health`.
+4. On Vercel, set `BACKEND_API_URL` to the Railway app's public URL and set
+   `AUTH_SECRET` to the exact same value used on Railway. The Vercel app does
+   not need `DATABASE_URL`.
+5. Apply the Prisma schema to the Railway database with `npx prisma db push`.
+   To load demo rooms and staff accounts into a new database, run
+   `npx tsx prisma/seed.ts` once. Seeding resets the three demo staff passwords.
+
+Do not commit production `DATABASE_URL` or `AUTH_SECRET` values.
+
 ## Seeded Staff Accounts (`/login`)
 
 - **Manager:** `manager@sorellhouse.com` / `Manager123!`

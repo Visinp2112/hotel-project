@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { fetchBackendApi, type ApiRoomType } from "@/lib/backend-api";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
@@ -14,15 +14,10 @@ async function RoomDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const roomType = await prisma.roomType.findUnique({
-    where: { slug },
-    include: {
-      rooms: {
-        select: { id: true, roomNumber: true, status: true },
-        orderBy: { roomNumber: "asc" },
-      },
-    },
-  });
+  const { roomTypes } = await fetchBackendApi<{ roomTypes: ApiRoomType[] }>(
+    "/api/rooms"
+  );
+  const roomType = roomTypes.find((room) => room.slug === slug);
 
   if (!roomType) {
     notFound();

@@ -1,16 +1,11 @@
 import { Suspense } from "react";
-import { prisma } from "@/lib/prisma";
+import { fetchBackendApi, type ApiRoomType } from "@/lib/backend-api";
 import { PublicHomeClient } from "@/components/PublicHomeClient";
 
 async function HomeContent() {
-  const roomTypes = await prisma.roomType.findMany({
-    include: {
-      rooms: {
-        select: { status: true },
-      },
-    },
-    orderBy: { pricePerNight: "asc" },
-  });
+  const { roomTypes } = await fetchBackendApi<{ roomTypes: ApiRoomType[] }>(
+    "/api/rooms"
+  );
 
   const formatted = roomTypes.map((rt) => ({
     id: rt.id,
@@ -23,7 +18,8 @@ async function HomeContent() {
     maxGuests: rt.maxGuests,
     pricePerNight: rt.pricePerNight,
     imageUrl: rt.imageUrl,
-    availableCount: rt.rooms.filter((r) => r.status === "AVAILABLE").length,
+    availableCount: rt.rooms.filter((room) => room.status === "AVAILABLE")
+      .length,
   }));
 
   return <PublicHomeClient roomTypes={formatted} />;

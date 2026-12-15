@@ -1,6 +1,11 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import {
+  fetchBackendApi,
+  type ApiActivityLog,
+  type ApiSetting,
+  type ApiUser,
+} from "@/lib/backend-api";
 import { getDashboardPathForRole, getSessionUser } from "@/lib/auth/session";
 import { AdminDashboardClient } from "@/components/AdminDashboardClient";
 
@@ -11,26 +16,10 @@ async function AdminContent() {
     redirect(getDashboardPathForRole(user.role));
   }
 
-  const [users, settings, logs] = await Promise.all([
-    prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        isActive: true,
-        lastLoginAt: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.hotelSetting.findMany({
-      orderBy: { key: "asc" },
-    }),
-    prisma.activityLog.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 30,
-    }),
+  const [{ users }, { settings }, { logs }] = await Promise.all([
+    fetchBackendApi<{ users: ApiUser[] }>("/api/users"),
+    fetchBackendApi<{ settings: ApiSetting[] }>("/api/settings"),
+    fetchBackendApi<{ logs: ApiActivityLog[] }>("/api/activity-logs"),
   ]);
 
   return (
@@ -43,9 +32,9 @@ async function AdminContent() {
         role: u.role,
         isActive: u.isActive,
         lastLoginAt: u.lastLoginAt
-          ? u.lastLoginAt.toISOString().replace("T", " ").slice(0, 16)
+          ? new Date(u.lastLoginAt).toISOString().replace("T", " ").slice(0, 16)
           : null,
-        createdAt: u.createdAt.toISOString().split("T")[0],
+        createdAt: new Date(u.createdAt).toISOString().split("T")[0],
       }))}
       initialSettings={settings.map((s) => ({
         id: s.id,
@@ -58,7 +47,7 @@ async function AdminContent() {
         action: l.action,
         details: l.details,
         actorEmail: l.actorEmail,
-        createdAt: l.createdAt.toISOString().replace("T", " ").slice(0, 16),
+        createdAt: new Date(l.createdAt).toISOString().replace("T", " ").slice(0, 16),
       }))}
     />
   );

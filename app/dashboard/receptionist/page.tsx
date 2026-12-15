@@ -1,6 +1,10 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import {
+  fetchBackendApi,
+  type ApiBooking,
+  type ApiRoomType,
+} from "@/lib/backend-api";
 import { getDashboardPathForRole, getSessionUser } from "@/lib/auth/session";
 import { ReceptionistDashboardClient } from "@/components/ReceptionistDashboardClient";
 
@@ -11,24 +15,9 @@ async function ReceptionistContent() {
     redirect(getDashboardPathForRole(user.role));
   }
 
-  const [bookings, rooms, roomTypes] = await Promise.all([
-    prisma.booking.findMany({
-      include: {
-        roomType: { select: { name: true } },
-        room: { select: { roomNumber: true } },
-      },
-      orderBy: { checkInDate: "asc" },
-    }),
-    prisma.room.findMany({
-      include: {
-        roomType: { select: { name: true } },
-      },
-      orderBy: { roomNumber: "asc" },
-    }),
-    prisma.roomType.findMany({
-      select: { id: true, name: true, pricePerNight: true, maxGuests: true },
-      orderBy: { pricePerNight: "asc" },
-    }),
+  const [{ bookings }, { roomTypes }] = await Promise.all([
+    fetchBackendApi<{ bookings: ApiBooking[] }>("/api/bookings"),
+    fetchBackendApi<{ roomTypes: ApiRoomType[] }>("/api/rooms"),
   ]);
 
   return (
@@ -45,22 +34,29 @@ async function ReceptionistContent() {
         roomTypeName: b.roomType.name,
         roomId: b.roomId,
         roomNumber: b.room?.roomNumber ?? null,
-        checkInDate: b.checkInDate.toISOString().split("T")[0],
-        checkOutDate: b.checkOutDate.toISOString().split("T")[0],
+        checkInDate: new Date(b.checkInDate).toISOString().split("T")[0],
+        checkOutDate: new Date(b.checkOutDate).toISOString().split("T")[0],
         nights: b.nights,
         totalPrice: b.totalPrice,
         status: b.status,
         specialRequests: b.specialRequests,
       }))}
-      initialRooms={rooms.map((r) => ({
-        id: r.id,
-        roomNumber: r.roomNumber,
-        floor: r.floor,
-        status: r.status,
-        notes: r.notes,
-        roomTypeName: r.roomType.name,
+      initialRooms={roomTypes.flatMap((roomType) =>
+        roomType.rooms.map((r) => ({
+          id: r.id,
+          roomNumber: r.roomNumber,
+          floor: r.floor,
+          status: r.status,
+          notes: r.notes,
+          roomTypeName: roomType.name,
+        }))
+      )}
+      roomTypes={roomTypes.map(({ id, name, pricePerNight, maxGuests }) => ({
+        id,
+        name,
+        pricePerNight,
+        maxGuests,
       }))}
-      roomTypes={roomTypes}
     />
   );
 }
